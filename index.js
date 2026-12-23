@@ -27,12 +27,14 @@ const app = express();
 connectDB();
 
 // ── Middlewares globales ──────────────────────────────────────────────────────
+app.disable('x-powered-by');
 app.use(cors({
   origin: 'https://rosariomarket.com.ar',
   origin: 'https://www.rosariomarket.com.ar',
   origin: 'https://ofertas-lime-ten.vercel.app',
   credentials: true,
 }));
+app.use(require('./trafficGuard').protect);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
@@ -58,7 +60,7 @@ app.use('/api/terminos',        terminosRoutes);
 app.use('/api/elimina-usuario', eliminaUsuarioRoutes);
 
 // ── Crear servidor HTTP + inicializar Socket.IO ───────────────────────────────
-const httpServer = http.createServer(app);
+const httpServer = http.createServer({ headersTimeout: 15000, requestTimeout: 120000 }, app);
 const io         = initSocket(httpServer);
 app.set('io', io);
 

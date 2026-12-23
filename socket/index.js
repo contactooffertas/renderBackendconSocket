@@ -1,4 +1,5 @@
 // socket/index.js
+const { client, take } = require('../trafficGuard');
 const { Server } = require("socket.io");
 const jwt        = require("jsonwebtoken");
 const User       = require("../models/userModel");
@@ -11,6 +12,11 @@ const { Conversation } = require("../models/chatModel");
  */
 function initSocket(httpServer) {
   const io = new Server(httpServer, {
+    maxHttpBufferSize: 65536,
+    connectTimeout: 15000,
+    allowRequest(req, done) {
+      done(null, take('handshake:' + client(req), 90, 120));
+    },
     cors: {
       origin: [
         "https://rosariomarket.com.ar",
@@ -27,13 +33,14 @@ function initSocket(httpServer) {
   io.use(async (socket, next) => {
     try {
       const token = socket.handshake.auth?.token;
-      if (!token) return next(new Error("No token provided"));
+      if (typeof token !== 'string' || !token || token.length > 8192) return next(new Error("No token provided"));
 
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       socket.userId = decoded.id || decoded._id || decoded.userId;
 
       if (!socket.userId) return next(new Error("Invalid token payload"));
 
+      if (!take('connect:' + socket.userId, 15, 30)) return next(new Error('Retry later'));
       try {
         const user      = await User.findById(socket.userId).select("role name").lean();
         socket.role     = user?.role  || "user";
@@ -52,6 +59,18 @@ function initSocket(httpServer) {
   /* ── Conexión ─────────────────────────────────────────────────────────── */
   io.on("connection", (socket) => {
     const uid = socket.userId?.toString();
+
+    socket.use(([event, data], next) => {
+      if (!take('events:' + uid, 100, 600)) return socket.disconnect(true);
+      if (['join_conv','sync_conversation','typing','stop_typing','read_messages'].includes(event)) {
+        if (typeof data?.conversationId !== 'string' || !/^[a-f\d]{24}$/i.test(data.conversationId)) return;
+        if (event === 'sync_conversation' && data.reason !== undefined &&
+            (typeof data.reason !== 'string' || data.reason.length > 100)) return;
+        if (['join_conv','sync_conversation'].includes(event) && !take('db:' + uid, 50, 120)) return;
+      }
+      if (event === 'join_user_room' && typeof data !== 'string' && typeof data?.userId !== 'string') return;
+      next();
+    });
 
     // ── Salas privadas del usuario — unirse SIEMPRE al conectar ──────────
     // El chatController emite a user_${pid}, por eso ambos formatos son necesarios
@@ -75,7 +94,7 @@ function initSocket(httpServer) {
         socket.join(`user:${targetId}`);
         console.log(`[WS] join_user_room OK: user_${targetId}`);
       } else {
-        console.warn(`[WS] join_user_room rechazado: payload=${JSON.stringify(payload)}, uid=${uid}`);
+        console.warn(`[WS] join_user_room rechazado: uid=${uid}`);
       }
     });
 
@@ -91,7 +110,7 @@ function initSocket(httpServer) {
     // El chatController emite a user_${pid} (sala personal), no a conv_${id},
     // pero join_conv sirve para typing/stop_typing y read_messages que sí usan conv_${id}
     socket.on("join_conv", async ({ conversationId }) => {
-      if (conversationId && await Conversation.exists({ _id: conversationId, participants: uid })) {
+      if (conversationId && await Conversation.exists({ _id: conversationId, participants: uid }).catch(() => null)) {
         socket.join(`conv_${conversationId}`);
         console.log(`[WS] ${uid} joined conv_${conversationId}`);
       }
