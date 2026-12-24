@@ -41,7 +41,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // ── Health check ──────────────────────────────────────────────────────────────
 app.get('/', (req, res) => {
-  res.status(200).json({ status: 'ok', message: 'Servidor de Offertas conectado' });
+  res.status(200).json({ status: 'ok', message: 'Servidor de Rosario Market conectado' });
 });
 
 // ── Rutas de la API ───────────────────────────────────────────────────────────

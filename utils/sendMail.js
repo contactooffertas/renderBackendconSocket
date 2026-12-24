@@ -1,29 +1,13 @@
 const nodemailer = require('nodemailer');
 
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 465,
-  secure: true,
-  auth: {
-    user: "contacto.offertas@gmail.com",
-    pass: "mure nbuc fqbh iwry",
-  },
-});;
-const sendEmail = async (to, subject, text, html) => {
-  try {
-    await transporter.sendMail({
-      from: `"Mercado Rosario"- ${process.env.EMAIL_USER}`,
-      to,
-      subject,
-      text,
-      html: html || text,
-    });
-  } catch (err) {
-    console.error('❌ Error enviando email:', err);
-    throw err;
-  }
+module.exports = async function sendEmail(to, subject, text, html) {
+  const user = process.env.SMTP_USER || process.env.EMAIL_USER;
+  const pass = process.env.SMTP_PASS || process.env.EMAIL_PASS;
+  if (!user || !pass) throw new Error("Correo de Rosario Market sin configurar");
+  const port = Number(process.env.SMTP_PORT || 465);
+  const transport = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com", port, secure: port === 465,
+    requireTLS: true, auth: { user, pass }
+  });
+  return transport.sendMail({ from: { name: "Rosario Market", address: user }, to, subject, text, html });
 };
-
-
-module.exports = sendEmail;
-

@@ -21,7 +21,7 @@ function verificationEmailHTML(code, name) {
           <tr>
             <td style="background:linear-gradient(135deg,#f97316,#ea580c);padding:36px 40px;text-align:center;">
               <h1 style="margin:0;color:#fff;font-size:28px;font-weight:900;letter-spacing:-0.5px;">
-                Off<span style="color:#fed7aa;">erton</span>
+                Rosario <span style="color:#fed7aa;">Market</span>
               </h1>
               <p style="margin:8px 0 0;color:rgba(255,255,255,0.85);font-size:14px;">Tu marketplace de confianza</p>
             </td>
@@ -30,7 +30,7 @@ function verificationEmailHTML(code, name) {
             <td style="padding:40px 40px 32px;">
               <h2 style="margin:0 0 12px;color:#111827;font-size:22px;font-weight:700;">¡Hola, ${name}! 👋</h2>
               <p style="margin:0 0 24px;color:#6b7280;font-size:15px;line-height:1.6;">
-                Gracias por registrarte en Mercado Rosario. Para activar tu cuenta, ingresá el siguiente código:
+                Gracias por registrarte en Rosario Market. Para activar tu cuenta, ingresá el siguiente código:
               </p>
               <div style="background:#fff7ed;border:2px dashed #f97316;border-radius:12px;padding:28px;text-align:center;margin-bottom:28px;">
                 <p style="margin:0 0 8px;color:#9ca3af;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">Código de verificación</p>
@@ -45,7 +45,7 @@ function verificationEmailHTML(code, name) {
           <tr>
             <td style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:24px 40px;text-align:center;">
               <p style="margin:0;color:#9ca3af;font-size:12px;line-height:1.6;">
-                © ${new Date().getFullYear()} Mercado Rosario. Todos los derechos reservados.<br/>
+                © ${new Date().getFullYear()} Rosario Market. Todos los derechos reservados.<br/>
                 Este es un email automático, por favor no respondas.
               </p>
             </td>
@@ -73,7 +73,7 @@ function resendEmailHTML(code, name) {
           <tr>
             <td style="background:linear-gradient(135deg,#f97316,#ea580c);padding:36px 40px;text-align:center;">
               <h1 style="margin:0;color:#fff;font-size:28px;font-weight:900;letter-spacing:-0.5px;">
-                Off<span style="color:#fed7aa;">erton</span>
+                Rosario <span style="color:#fed7aa;">Market</span>
               </h1>
               <p style="margin:8px 0 0;color:rgba(255,255,255,0.85);font-size:14px;">Tu marketplace de confianza</p>
             </td>
@@ -95,7 +95,7 @@ function resendEmailHTML(code, name) {
           <tr>
             <td style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:24px 40px;text-align:center;">
               <p style="margin:0;color:#9ca3af;font-size:12px;line-height:1.6;">
-                © ${new Date().getFullYear()} Mercado Rosario. Todos los derechos reservados.<br/>
+                © ${new Date().getFullYear()} Rosario Market. Todos los derechos reservados.<br/>
                 Este es un email automático, por favor no respondas.
               </p>
             </td>
@@ -123,7 +123,7 @@ function forgotPasswordHTML(code, name) {
           <tr>
             <td style="background:linear-gradient(135deg,#f97316,#ea580c);padding:36px 40px;text-align:center;">
               <h1 style="margin:0;color:#fff;font-size:28px;font-weight:900;letter-spacing:-0.5px;">
-                Off<span style="color:#fed7aa;">erton</span>
+                Rosario <span style="color:#fed7aa;">Market</span>
               </h1>
               <p style="margin:8px 0 0;color:rgba(255,255,255,0.85);font-size:14px;">Tu marketplace de confianza</p>
             </td>
@@ -149,7 +149,7 @@ function forgotPasswordHTML(code, name) {
           <tr>
             <td style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:24px 40px;text-align:center;">
               <p style="margin:0;color:#9ca3af;font-size:12px;line-height:1.6;">
-                © ${new Date().getFullYear()} Mercado Rosario. Todos los derechos reservados.<br/>
+                © ${new Date().getFullYear()} Rosario Market. Todos los derechos reservados.<br/>
                 Este es un email automático, por favor no respondas.
               </p>
             </td>
@@ -196,7 +196,7 @@ function passwordChangedHTML(name) {
           <tr>
             <td style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:24px 40px;text-align:center;">
               <p style="margin:0;color:#9ca3af;font-size:12px;">
-                © ${new Date().getFullYear()} Mercado Rosario. Todos los derechos reservados.
+                © ${new Date().getFullYear()} Rosario Market. Todos los derechos reservados.
               </p>
             </td>
           </tr>
@@ -243,7 +243,7 @@ exports.register = async (req, res) => {
     // Email en background — no bloquea la respuesta
     sendEmail(
       email,
-      '🔐 Código de verificación — Mercado Rosario',
+      '🔐 Código de verificación — Rosario Market',
       `Tu código de verificación es: ${code}. Válido por 10 minutos.`,
       verificationEmailHTML(code, name)
     ).catch(err => console.error('Error enviando email de verificación:', err));
@@ -304,7 +304,7 @@ exports.resendVerificationCode = async (req, res) => {
 
     sendEmail(
       email,
-      '🔄 Nuevo código de verificación — Mercado Rosario',
+      '🔄 Nuevo código de verificación — Rosario Market',
       `Tu nuevo código es: ${newCode}. Válido por 10 minutos.`,
       resendEmailHTML(newCode, user.name)
     ).catch(err => console.error('Error reenviando código:', err));
@@ -337,7 +337,7 @@ exports.forgotPassword = async (req, res) => {
 
     sendEmail(
       email,
-      '🔑 Recuperar contraseña — Mercado Rosario',
+      '🔑 Recuperar contraseña — Rosario Market',
       `Tu código para restablecer la contraseña es: ${code}. Válido por 15 minutos.`,
       forgotPasswordHTML(code, user.name)
     ).catch(err => console.error('Error enviando email de recuperación:', err));
@@ -378,7 +378,7 @@ exports.resetPassword = async (req, res) => {
 
     sendEmail(
       email,
-      '✅ Contraseña actualizada — Mercado Rosario',
+      '✅ Contraseña actualizada — Rosario Market',
       'Tu contraseña fue actualizada correctamente.',
       passwordChangedHTML(user.name)
     ).catch(err => console.error('Error enviando confirmación:', err));
